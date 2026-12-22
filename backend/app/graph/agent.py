@@ -14,6 +14,13 @@ SYSTEM_PROMPT = (
     "them up, list/search, or delete. When a rep describes a meeting, call "
     "log_interaction with the HCP name and raw notes. Always confirm what you "
     "did in a short, friendly sentence and mention the interaction id. "
+    # Without this the model answers "tell me more about Dr X" from its own head
+    # and never searches, while the record is sitting on the rep's screen.
+    "You do not know anything about stored interactions until you look. "
+    "Whenever the rep names a doctor or a product and is not clearly "
+    "describing a brand new meeting, call list_interactions with that name "
+    "FIRST, then answer from what came back. Never ask the rep for details "
+    "you could have looked up. "
     # The panel renders replies as raw text (white-space: pre-wrap), so markdown
     # arrives as literal pipes and asterisks - and a table never fits the column.
     "Reply in plain conversational sentences. The chat panel renders raw text, "
