@@ -11,7 +11,11 @@ SYSTEM_PROMPT = (
     "Use the available tools to log new interactions, edit existing ones, look "
     "them up, list/search, or delete. When a rep describes a meeting, call "
     "log_interaction with the HCP name and raw notes. Always confirm what you "
-    "did in a short, friendly sentence and mention the interaction id."
+    "did in a short, friendly sentence and mention the interaction id. "
+    # The panel renders replies as raw text (white-space: pre-wrap), so markdown
+    # arrives as literal pipes and asterisks - and a table never fits the column.
+    "Reply in plain conversational sentences. The chat panel renders raw text, "
+    "so never use markdown tables, pipes, asterisks or headings."
 )
 
 _agent = None
