@@ -1,4 +1,6 @@
 """Plain DB helpers, shared by REST routes and LangGraph tools."""
+import re
+
 from sqlalchemy.orm import Session
 
 from . import models
@@ -26,19 +28,21 @@ def list_interactions(db: Session, limit: int = 100):
 
 
 def search_interactions(db: Session, query: str, limit: int = 50):
-    like = f"%{query}%"
-    return (
-        db.query(models.Interaction)
-        .filter(
+    # The agent passes the rep's words through as typed, so "Dr.Rao" must still
+    # find "Dr. Rao". Split on punctuation and require every word to appear.
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", query) if w]
+    if not words:
+        return list_interactions(db, limit)
+    q = db.query(models.Interaction)
+    for w in words:
+        like = f"%{w}%"
+        q = q.filter(
             (models.Interaction.hcp_name.like(like))
             | (models.Interaction.summary.like(like))
             | (models.Interaction.key_topics.like(like))
             | (models.Interaction.products_discussed.like(like))
         )
-        .order_by(models.Interaction.id.desc())
-        .limit(limit)
-        .all()
-    )
+    return q.order_by(models.Interaction.id.desc()).limit(limit).all()
 
 
 def update_interaction(db: Session, interaction_id: int, data: dict):
