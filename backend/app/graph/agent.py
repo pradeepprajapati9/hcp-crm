@@ -1,4 +1,6 @@
 """LangGraph ReAct agent wiring the 5 tools to the Groq LLM."""
+import re
+
 from langgraph.prebuilt import create_react_agent
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -28,6 +30,18 @@ def get_agent():
     return _agent
 
 
+def _plain(text: str) -> str:
+    """Strip markdown the model still emits despite the prompt.
+
+    The chat panel renders raw text, so a stray ** or a |---|---| row shows
+    up literally. The prompt cuts most of it; this makes it certain.
+    """
+    text = re.sub(r"\*\*|__|`", "", text)                 # bold / code ticks
+    text = re.sub(r"^#{1,6}\s*", "", text, flags=re.M)     # headings
+    text = re.sub(r"^\s*\|[-:\s|]+\|\s*$\n?", "", text, flags=re.M)  # table rules
+    return text.strip()
+
+
 def run_agent(message: str) -> dict:
     """Run one turn of the agent and return reply text + any tool calls made."""
     agent = get_agent()
@@ -35,7 +49,7 @@ def run_agent(message: str) -> dict:
         {"messages": [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=message)]}
     )
     messages = result["messages"]
-    reply = messages[-1].content if messages else ""
+    reply = _plain(messages[-1].content) if messages else ""
 
     tool_calls = []
     for m in messages:
